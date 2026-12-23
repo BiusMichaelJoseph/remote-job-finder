@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Remote job finder</title>
+<meta name="claude:search" content="A finder for online jobs that pay at least 20 dollars an hour, need little experience and cost nothing to start. People search, filter by pay and location, then save jobs or mark them applied. It looks like a large ruled table with the hourly pay in big figures. Also a remote job board, entry-level job search or work-from-home list.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#fff,#23201d);--ink:light-dark(#000,#f3efe9);--soft:light-dark(#57524c,#b3aca3);--line:light-dark(#c9c4bc,#403b36);--hot:light-dark(#b8301a,#ff8068)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 "Schibsted Grotesk",system-ui,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:auto;padding-inline:max(16px,3vw)}
+header{padding-block:32px 20px}
+h1{font-size:clamp(32px,5vw,48px);line-height:1.05;margin:0 0 10px;letter-spacing:-.02em}
+p{margin:0;max-width:68ch}.soft{color:var(--soft)}
+form{display:grid;grid-template-columns:2fr 1.4fr 1fr 1fr;gap:12px;padding-block:16px}
+label{font-weight:500;font-size:14px}
+input:not([type=checkbox]),select{display:block;width:100%;height:46px;margin-top:4px;padding:0 12px;font:inherit;font-weight:400;font-size:16px;color:var(--ink);background:var(--panel);border:1px solid var(--soft);border-radius:4px}
+.row{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:4px 24px}
+.check{display:flex;align-items:center;gap:8px;min-height:44px;font-size:16px;font-weight:400}
+.check input{width:20px;height:20px;accent-color:var(--hot)}
+button{font:inherit;font-weight:500;min-height:44px;padding:0 14px;color:var(--ink);background:none;border:1px solid var(--soft);border-radius:4px;cursor:pointer}
+button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--hot);outline-offset:2px}
+nav{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding-bottom:16px}nav p{margin-left:auto}
+main{background:var(--panel);border-top:3px solid var(--ink)}
+article{display:grid;grid-template-columns:170px 1fr auto;gap:8px 28px;padding-block:22px;border-bottom:1px solid var(--line)}
+.pay{font-size:34px;font-weight:700;line-height:1;letter-spacing:-.02em}.pay small{display:block;font-size:14px;font-weight:400;letter-spacing:0;line-height:1.4;margin-top:6px;color:var(--soft)}
+.pay.none{font-size:18px;line-height:1.2;color:var(--hot)}
+h2{font-size:20px;line-height:1.25;margin:0}h2 a{color:inherit;text-underline-offset:3px;text-decoration-thickness:1px}
+article p{overflow-wrap:anywhere}.note{font-size:15px;margin-top:6px}
+.do{display:flex;flex-direction:column;gap:8px;width:112px}
+.empty{padding-block:56px}.empty button{margin-top:16px}
+#more{margin-block:24px}
+footer{padding-block:32px 56px;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:28px}
+footer h2{margin-bottom:8px}footer a{color:inherit}ul{margin:0;padding-left:20px}
+@media(max-width:760px){form{grid-template-columns:1fr 1fr}article{grid-template-columns:1fr}.do{flex-direction:row;width:auto;flex-wrap:wrap}.pay small{display:inline;margin-left:8px}nav p{margin:0;width:100%}}
+</style></head><body>
+<header class="wrap"><h1>Remote job finder</h1><p>Online jobs that pay $20 an hour or more, ask for little experience and cost nothing to start.</p></header>
+<div class="wrap">
+<form id="f">
+<label for="q">Search<input id="q" type="search" placeholder="Job, company or keyword"></label>
+<label for="place">Where you live<input id="place" placeholder="Such as USA or Canada"></label>
+<label for="min">Lowest pay<select id="min"><option value="20">$20 an hour</option><option value="25">$25 an hour</option><option value="30">$30 an hour</option><option value="40">$40 an hour</option></select></label>
+<label for="sort">Sort by<select id="sort"><option value="fit">Best for beginners</option><option value="pay">Highest pay</option><option value="new">Newest</option></select></label>
+<div class="row"><label class="check"><input type="checkbox" id="strict">Only jobs confirmed for beginners</label><label class="check"><input type="checkbox" id="nopay">Also show jobs that don't confirm their pay</label></div>
+</form>
+<nav aria-label="Lists"><button data-tab="all">Jobs</button><button data-tab="saved">Saved</button><button data-tab="applied">Applied</button><button data-tab="hidden">Hidden</button><p id="count" class="soft" role="status">Checking the job boards…</p></nav>
+</div>
+<main><div class="wrap"><div id="list"></div><button id="more" hidden>Show more jobs</button></div></main>
+<footer class="wrap">
+<section><h2>Before you apply</h2><ul><li>Never pay to get a job, for training or for equipment.</li><li>Never cash a check and send part of it on.</li><li>Be wary of interviews held only by text or chat.</li><li>Look up the company's own site and check the job is there.</li></ul></section>
+<section><h2>How jobs are chosen</h2><p>Yearly pay is divided by 2,080 working hours, and the lowest figure must reach $20. Listings that ask for more than one year of experience, a degree, a licence, a fee or commission-only work are left out. These checks read the listing's words, so confirm the details yourself.</p></section>
+<section><h2>Where they come from</h2><p id="src">Not checked yet.</p></section>
+</footer>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>`&#${c.charCodeAt(0)};`);
+const load=(k,d)=>{try{return JSON.parse(localStorage.getItem(k))??d}catch{return d}},keep=(k,v)=>{try{localStorage.setItem(k,JSON.stringify(v))}catch{}};
+const fields=['q','place','min','sort','strict','nopay'],val=e=>e.type==='checkbox'?e.checked:e.value;
+// marks: job id -> {state, job}; the job is kept so saved ones outlive the listing.
+const marks=load('jf-marks',{}),old=load('jf-filters',{});
+let jobs=[],tab='all',shown=30,ready=false,failed=false;
+for(const i of fields)if(i in old)$(i).type==='checkbox'?$(i).checked=old[i]:$(i).value=old[i];
+const usa=/\b(usa?|u\.s\.a?\.?|united states|america)(?!\w)/i,wide=/worldwide|anywhere|global/i;
+const fits=(l,p)=>!p||wide.test(l)||l.toLowerCase().includes(p.toLowerCase())||usa.test(p)&&usa.test(l);
+const money=n=>'$'+(n%1?n.toFixed(2):n),ago=d=>{if(!d)return'';const n=Math.floor((Date.now()-new Date(d))/864e5);return n<1?'Posted today':n===1?'Posted yesterday':`Posted ${n} days ago`};
+const per={year:'worked out from yearly pay',month:'worked out from monthly pay',week:'worked out from weekly pay',day:'worked out from daily pay'};
+function pick(){
+  if(tab!=='all')return Object.values(marks).filter(m=>m.state===tab).map(m=>m.job);
+  const q=$('q').value.trim().toLowerCase().split(/\s+/),pl=$('place').value.trim(),min=+$('min').value;
+  const r=jobs.filter(j=>!marks[j.id]&&(j.pay?j.pay.min>=min:$('nopay').checked)&&(!$('strict').checked||j.level==='beginner')&&fits(j.location,pl)&&q.every(w=>`${j.title} ${j.company} ${j.summary}`.toLowerCase().includes(w)));
+  const nw=(a,b)=>(b.posted??'').localeCompare(a.posted??''),pay=(a,b)=>(b.pay?.min??0)-(a.pay?.min??0),known=(a,b)=>!!b.pay-!!a.pay,rank=j=>j.level==='beginner'?0:/^Asks/.test(j.why)?2:1,lvl=(a,b)=>rank(a)-rank(b);
+  return r.sort({new:nw,pay:(a,b)=>pay(a,b)||nw(a,b),fit:(a,b)=>known(a,b)||lvl(a,b)||nw(a,b)}[$('sort').value]);
+}
+const btn=(j,s,t,on)=>`<button data-id="${esc(j.id)}" data-set="${s}" aria-pressed="${on}" aria-label="${esc(t+': '+j.title)}">${t}</button>`;
+function card(j){
+  const s=marks[j.id]?.state,p=j.pay;
+  return `<article><div class="pay${p?'':' none'}">${p?`${money(p.min)}${p.max>p.min?'+':''}<small>an hour${p.max>p.min?`, up to ${money(p.max)}`:''}${per[p.period]?'; '+per[p.period]:''}</small>`:'Pay not confirmed<small>Ask before applying</small>'}</div>
+<div><h2><a href="${/^https?:/i.test(j.url)?esc(j.url):'#'}" target="_blank" rel="noopener">${esc(j.title)}</a></h2><p>${esc(j.company)}</p><p class="soft">${[j.location,j.type,ago(j.posted),'via '+j.source].filter(Boolean).map(esc).join(' · ')}</p><p class="note"><b>${esc(j.why)}.</b>${j.equipment?' Mentions personal equipment, so check what you need to have.':''}${j.commission?' Mentions commission, so ask what base pay is guaranteed.':''}</p><p class="note soft">${esc(j.summary)}…</p></div>
+<div class="do">${btn(j,'saved',s==='saved'?'Saved':'Save',s==='saved')}${btn(j,'applied','Applied',s==='applied')}${btn(j,'hidden',s==='hidden'?'Hidden':'Hide',s==='hidden')}</div></article>`;
+}
+function draw(){
+  const r=pick();
+  for(const b of document.querySelectorAll('[data-tab]')){const t=b.dataset.tab,n=Object.values(marks).filter(m=>m.state===t).length;b.setAttribute('aria-pressed',t===tab);if(t!=='all')b.textContent=t[0].toUpperCase()+t.slice(1)+(n?` (${n})`:'')}
+  $('f').hidden=tab!=='all';$('f').style.display=tab==='all'?'':'none';
+  if(ready||tab!=='all')$('count').textContent=`${r.length} ${r.length===1?'job':'jobs'}`;
+  const none=tab!=='all'?`<p>No ${tab} jobs yet.</p>`:!ready?'<p>Checking the job boards…</p>':failed?'<p>The job boards could not be reached. Try again in a few minutes.</p>':'<p>No jobs match these filters. Clear them, or include jobs that don\'t confirm their pay.</p><button id="clear">Clear filters</button>';
+  $('list').innerHTML=r.length?r.slice(0,shown).map(card).join(''):`<div class="empty">${none}</div>`;
+  $('more').hidden=r.length<=shown;
+}
+$('f').addEventListener('submit',e=>e.preventDefault());
+$('f').addEventListener('input',()=>{shown=30;keep('jf-filters',Object.fromEntries(fields.map(i=>[i,val($(i))])));draw()});
+$('more').addEventListener('click',()=>{shown+=30;draw()});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('button');if(!b)return;
+  if(b.dataset.tab){tab=b.dataset.tab;shown=30;draw()}
+  else if(b.id==='clear'){$('f').reset();keep('jf-filters',{});draw()}
+  else if(b.dataset.set){const id=b.dataset.id,j=marks[id]?.job??jobs.find(x=>x.id===id);if(marks[id]?.state===b.dataset.set)delete marks[id];else marks[id]={state:b.dataset.set,job:j};keep('jf-marks',marks);draw()}
+});
+const get=async u=>{const r=await fetch(u);if(!r.ok)throw Error(r.status);return r.json()};
+// Live results when a server is behind the page, otherwise the saved copy beside it.
+(async()=>{
+  let d,live=true;
+  try{d=await get('api/jobs')}catch{live=false;try{const s=await get('jobs.json');d={...s.meta,jobs:s.jobs}}catch{}}
+  ready=true;jobs=d?.jobs??[];failed=!d||!d.sources.some(s=>s.ok);
+  if(d){const down=d.sources.filter(s=>!s.ok).map(s=>s.name);
+    $('src').innerHTML=d.sources.filter(s=>s.ok).map(s=>`<a href="${esc(s.site)}" target="_blank" rel="noopener">${esc(s.name)}</a> (${+s.read} read)`).join(', ')+`${failed?'No board answered.':'.'} ${live?'Checked':'Saved copy from'} ${esc(new Date(d.checkedAt).toLocaleString([], {dateStyle:'medium',timeStyle:'short'}))}.${down.length?' Not reached: '+esc(down.join(', '))+'.':''}`}
+  draw();
+})();
+draw();
+}</script></body></html>
