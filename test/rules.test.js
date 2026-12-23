@@ -66,6 +66,8 @@ test('anything that costs money is refused', () => {
 });
 test('judge and markup', () => {
   assert.equal(plain('&lt;p&gt;Hi &amp;amp; bye&lt;/p&gt;'), 'Hi & bye');
+  assert.equal(plain('Coordinator \u00e2\u0080\u0094 Mortgage'), 'Coordinator - Mortgage');
+  assert.equal(plain('Caf\u00e9 T\u00e2che'), 'Caf\u00e9 T\u00e2che');
   const base = { source: 'X', id: 1, title: 'Data entry clerk', url: 'https://x.test/1', description: '' };
   assert.equal(judge({ ...base, payText: '$15/hour' }).reject, 'pays under $20');
   assert.equal(judge({ ...base, payText: '$21/hour' }).job.pay.min, 21);
